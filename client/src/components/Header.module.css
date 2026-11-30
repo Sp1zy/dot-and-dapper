@@ -1,0 +1,24 @@
+.nav { background: var(--red); color: var(--cream); position: relative; z-index: 5; }
+.nav::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -17px; height: 18px;
+  background: radial-gradient(circle at 18px 0, var(--red) 17px, transparent 18px) 0 0 / 36px 18px repeat-x;
+}
+.inner { display: flex; align-items: center; justify-content: space-between; height: 74px; gap: 16px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.badge {
+  width: 50px; height: 50px; border-radius: 50%; background: var(--cream); color: var(--red);
+  display: grid; place-items: center; border: 3px solid var(--navy); font-size: 14px;
+}
+.logoText { line-height: 1; }
+.logoText b { font-size: 22px; display: block; }
+.logoText small { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; opacity: .85; }
+.links { display: flex; gap: 28px; font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.links a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.right { display: flex; align-items: center; gap: 14px; }
+@media (max-width: 900px) {
+  .links { display: none; }
+  .bookBtn { display: none; }
+}
+@media (max-width: 420px) {
+  .logoText small { display: none; }
+}

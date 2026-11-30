@@ -1,0 +1,6 @@
+.head { text-align: center; margin-bottom: 44px; }
+.boxed { display: table; margin: 0 auto 44px; background: var(--paper); padding: 14px 36px 18px; border: 3px solid var(--navy); border-radius: 22px; box-shadow: 5px 5px 0 var(--navy); }
+.kicker { color: var(--red); font-size: 26px; }
+.title { font-size: clamp(34px, 4.5vw, 52px); color: var(--navy); line-height: 1; margin-top: 4px; }
+.dark .kicker { color: var(--mint); }
+.dark .title { color: var(--cream); }

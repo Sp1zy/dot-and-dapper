@@ -1,34 +1,41 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api/health'
-import { PoleDivider } from './components/PoleDivider'
+import { useEffect } from 'react'
+import { Outlet, Route, Routes, useLocation } from 'react-router'
+import { Footer } from './components/Footer'
+import { Header } from './components/Header'
+import { BookPage } from './pages/BookPage'
+import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
-type ApiState = 'checking' | 'online' | 'offline'
-
-/** Milestone 1 placeholder: proves client ↔ API wiring. Replaced by the real home page in milestone 4. */
-export default function App() {
-  const [api, setApi] = useState<ApiState>('checking')
-
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    const ctrl = new AbortController()
-    getHealth(ctrl.signal)
-      .then(() => setApi('online'))
-      .catch(err => { if (err.name !== 'AbortError') setApi('offline') })
-    return () => ctrl.abort()
-  }, [])
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
 
+function Layout() {
   return (
-    <main style={{ minHeight: '100vh', display: 'grid', alignContent: 'center' }}>
-      <PoleDivider />
-      <section style={{ padding: '64px 24px', textAlign: 'center' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, color: 'var(--navy)', fontSize: 'clamp(40px, 7vw, 72px)' }}>
-          Dot &amp; Dapper
-        </h1>
-        <p style={{ marginTop: 12, color: 'var(--muted)' }}>Barbershop booking — under construction</p>
-        <p role="status" style={{ marginTop: 24, fontFamily: 'var(--font-mono)' }}>
-          API: {api}
-        </p>
-      </section>
-      <PoleDivider reverse />
-    </main>
+    <>
+      <ScrollToTop />
+      <Header />
+      <main>
+        <Outlet />
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="book" element={<BookPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }

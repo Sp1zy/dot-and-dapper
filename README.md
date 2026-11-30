@@ -3,15 +3,19 @@
 A full-stack booking system for a (fictional) retro barbershop in Malmö.
 Customers pick a service, a barber and a free time, and the system guarantees no double bookings.
 
-> **Status:** 🚧 Milestone 3 of 8 — booking API done (create, view, cancel; race-safe). See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Milestone 4 of 8 — home page live on the API (EN/SV). Booking flow UI is next. See the [build plan](docs/PLAN.md).
 
-![Design mockup](docs/design/preview-1.png)
+![Home page](docs/design/app-1.png)
+
+| Menu | Barbers (live next-free times) | Mobile (Swedish) |
+|---|---|---|
+| ![Menu](docs/design/app-2.png) | ![Barbers](docs/design/app-3.png) | ![Mobile](docs/design/app-mobile-1.png) |
 
 ## Stack
 
 | | |
 |---|---|
-| Frontend | React · TypeScript · Vite · Vitest + Testing Library |
+| Frontend | React · TypeScript · Vite · React Router · TanStack Query · react-i18next · CSS Modules · Vitest + Testing Library |
 | Backend | ASP.NET Core (.NET 10) minimal APIs · xUnit + WebApplicationFactory + Testcontainers |
 | Database | SQL Server + Entity Framework Core (migrations + seed data) |
 | CI | GitHub Actions — lint, test and build both apps on every push |
@@ -42,7 +46,7 @@ dotnet run --project src/DotDapper.Api
 # 3. Client → http://localhost:5173  (proxies /api to the API)
 cd client
 npm install
-npm run dev
+npm run dev            # add `-- --host` to open it from a phone on the same Wi-Fi
 ```
 
 ## API
