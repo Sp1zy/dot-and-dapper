@@ -233,6 +233,9 @@ namespace DotDapper.Api.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
+                    b.Property<int>("PriceSek")
+                        .HasColumnType("int");
+
                     b.Property<string>("PublicCode")
                         .IsRequired()
                         .HasMaxLength(16)

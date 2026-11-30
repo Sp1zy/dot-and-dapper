@@ -10,7 +10,8 @@ public sealed class AvailabilityService(AppDbContext db, ShopClock clock, Availa
 {
     /// <summary>Free start times per day in [from, to] (inclusive, shop-local dates).</summary>
     public async Task<IReadOnlyDictionary<DateOnly, IReadOnlyList<AvailableTime>>> GetRangeAsync(
-        int durationMinutes, IReadOnlyList<Barber> barbers, DateOnly from, DateOnly to, CancellationToken ct)
+        int durationMinutes, IReadOnlyList<Barber> barbers, DateOnly from, DateOnly to, CancellationToken ct,
+        bool ignoreBookings = false)
     {
         var result = new Dictionary<DateOnly, IReadOnlyList<AvailableTime>>();
         if (barbers.Count == 0 || to < from)
@@ -28,10 +29,12 @@ public sealed class AvailabilityService(AppDbContext db, ShopClock clock, Availa
             .Where(t => barberIds.Contains(t.BarberId) && t.StartUtc < windowEnd && t.EndUtc > windowStart)
             .ToListAsync(ct);
 
-        var taken = await db.BookingSlots.AsNoTracking()
-            .Where(s => barberIds.Contains(s.BarberId) && s.SlotStartUtc >= windowStart && s.SlotStartUtc < windowEnd)
-            .Select(s => new { s.BarberId, s.SlotStartUtc })
-            .ToListAsync(ct);
+        var taken = ignoreBookings
+            ? []
+            : await db.BookingSlots.AsNoTracking()
+                .Where(s => barberIds.Contains(s.BarberId) && s.SlotStartUtc >= windowStart && s.SlotStartUtc < windowEnd)
+                .Select(s => new { s.BarberId, s.SlotStartUtc })
+                .ToListAsync(ct);
 
         var takenByBarber = taken
             .GroupBy(s => s.BarberId)
@@ -58,7 +61,11 @@ public sealed class AvailabilityService(AppDbContext db, ShopClock clock, Availa
         return result;
     }
 
+    /// <param name="ignoreBookings">
+    /// Treat every slot as free. Used to tell "someone just took that time" (409) apart from
+    /// "that time is never bookable" (outside hours, too soon…).
+    /// </param>
     public async Task<IReadOnlyList<AvailableTime>> GetDayAsync(
-        int durationMinutes, IReadOnlyList<Barber> barbers, DateOnly date, CancellationToken ct) =>
-        (await GetRangeAsync(durationMinutes, barbers, date, date, ct)).GetValueOrDefault(date) ?? [];
+        int durationMinutes, IReadOnlyList<Barber> barbers, DateOnly date, CancellationToken ct, bool ignoreBookings = false) =>
+        (await GetRangeAsync(durationMinutes, barbers, date, date, ct, ignoreBookings)).GetValueOrDefault(date) ?? [];
 }

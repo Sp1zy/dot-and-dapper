@@ -22,6 +22,7 @@ public static class TestData
             ServiceId = serviceId,
             StartUtc = startUtc,
             EndUtc = startUtc.AddMinutes(15 * slots),
+            PriceSek = 395,
             CustomerName = "Test Customer",
             Phone = "0700000000",
             Language = "en",

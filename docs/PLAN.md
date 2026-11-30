@@ -110,6 +110,8 @@ Everything is stored in **UTC**. Opening hours are in **Europe/Stockholm** local
 | GET | `/api/bookings/{code}?token=` | View own booking |
 | DELETE | `/api/bookings/{code}?token=` | Cancel (blocked within 24 h) |
 
+Responses: `409` = valid time but just taken by someone else · `422` = time is never bookable (outside hours, inside the 2 h lead time, beyond 30 days).
+
 Rules on the server: book at least 2 h ahead and at most 30 days ahead, only within working hours, the service must fit before closing, phone validated, and rate limiting on `POST`.
 "Any barber" picks the barber with the fewest bookings that day, for a fair spread.
 
@@ -146,7 +148,7 @@ This lives in a pure `AvailabilityService` class with lots of unit tests: edge o
 |---|---|---|
 | 1 ✅ | Setup | Monorepo, Vite app, .NET API, SQL Server in Docker, CI running "hello world" tests |
 | 2 ✅ | Data + read API | Migrations, seed data (3 barbers, 6 services, hours), `GET` services, barbers and availability, with unit tests |
-| 3 | Booking API | `POST` / `GET` / `DELETE` bookings, slot table, concurrency integration test passing |
+| 3 ✅ | Booking API | `POST` / `GET` / `DELETE` bookings, slot table, concurrency integration test passing |
 | 4 | Home page | Mockup design rebuilt in React components, fed by the API |
 | 5 | Booking flow | All 5 steps, URL state, 409 handling, confirmation ticket, manage page |
 | 6 | i18n + polish | EN/SV complete, a11y pass, reduced motion, mobile QA |

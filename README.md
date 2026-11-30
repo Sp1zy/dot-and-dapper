@@ -3,7 +3,7 @@
 A full-stack booking system for a (fictional) retro barbershop in Malmö.
 Customers pick a service, a barber and a free time, and the system guarantees no double bookings.
 
-> **Status:** 🚧 Milestone 2 of 8 — database + availability API done. See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Milestone 3 of 8 — booking API done (create, view, cancel; race-safe). See the [build plan](docs/PLAN.md).
 
 ![Design mockup](docs/design/preview-1.png)
 
@@ -54,12 +54,28 @@ npm run dev
 | GET | `/api/barbers?serviceId=skin-fade` | Barbers who offer the service + their next free time |
 | GET | `/api/availability?serviceId=skin-fade&barberId=sofia&date=2026-12-03` | Free start times for one day (`barberId` omitted or `any` = any barber) |
 | GET | `/api/availability/days?serviceId=skin-fade&from=…&to=…` | Free-time count per day, to grey out full/closed days |
+| POST | `/api/bookings` | Book a time → `201` with ticket + private manage link · `409` just taken · `422` not bookable · `400` invalid |
+| GET | `/api/bookings/{code}?token=…` | View your booking (wrong token = `404`, so codes can't be probed) |
+| DELETE | `/api/bookings/{code}?token=…` | Cancel → frees the time again. Refused (`409`) within 24 h of the appointment |
+
+Example:
+
+```http
+POST /api/bookings
+{ "serviceId": "skin-fade", "barberId": "any", "start": "2026-12-17T13:00:00+01:00",
+  "customerName": "Christian", "phone": "070-123 45 67", "email": null, "language": "sv" }
+```
 
 ### How availability works
 
 Time is split into **15-minute slots**. A 50-minute skin fade needs 4 slots. A start time is offered only when every slot is inside the barber's working hours, not taken, not in their time off, and at least 2 hours from now (max 30 days ahead).
 Bookings store one `BookingSlot` row per slot with the primary key **(BarberId, SlotStartUtc)**, so the **database itself rejects double bookings**, even if two customers click at the same moment.
 All times are stored in UTC and converted to `Europe/Stockholm`, so summer/winter time changes are handled (and tested).
+
+**Race test:** 20 simultaneous requests for the same slot → exactly one `201`, nineteen `409`. Run against a real SQL Server, most of the rejections come from the database constraint itself, not the up-front availability check — the race is real and the database wins it.
+**Any barber** goes to whoever has the fewest bookings that day; if they lose a race, the next free barber is tried before answering `409`.
+
+Guest bookings get a short code (`DD-7K3QX`) and a 256-bit manage token. Only the token's SHA-256 hash is stored. Phone numbers are normalised to E.164 (`070-123 45 67` → `+46701234567`). Creating bookings is rate-limited per IP.
 
 The logic lives in a pure `AvailabilityCalculator` (no database, no clock) with its own unit tests; `AvailabilityService` loads the data and feeds it in.
 

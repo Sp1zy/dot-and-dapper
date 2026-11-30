@@ -18,6 +18,9 @@ public sealed class Booking
     public Service? Service { get; set; }
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
+
+    /// <summary>Price at the time of booking, so later price changes don't rewrite history.</summary>
+    public int PriceSek { get; set; }
     public required string CustomerName { get; set; }
     public required string Phone { get; set; }
     public string? Email { get; set; }

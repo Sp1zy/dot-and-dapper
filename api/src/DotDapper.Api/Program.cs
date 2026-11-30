@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using DotDapper.Api.Availability;
+using DotDapper.Api.Bookings;
 using DotDapper.Api.Data;
 using DotDapper.Api.Endpoints;
 using DotDapper.Api.Shop;
@@ -26,6 +28,17 @@ builder.Services.AddSingleton(sp =>
     return new AvailabilityCalculator(new AvailabilityRules(o.SlotMinutes, o.MinLeadMinutes, o.MaxDaysAhead));
 });
 builder.Services.AddScoped<AvailabilityService>();
+builder.Services.AddScoped<BookingService>();
+
+// Basic abuse protection for creating bookings: N per minute per client IP.
+var bookingsPerMinute = builder.Configuration.GetValue("RateLimiting:BookingsPerMinute", 10);
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(BookingEndpoints.RateLimitPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = bookingsPerMinute, Window = TimeSpan.FromMinutes(1) }));
+});
 
 builder.Services.AddDbContext<AppDbContext>(o =>
 {
@@ -49,10 +62,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.UseCors();
+app.UseRateLimiter();
 
 app.MapHealthEndpoints();
 app.MapCatalogEndpoints();
 app.MapAvailabilityEndpoints();
+app.MapBookingEndpoints();
 
 app.Run();
 

@@ -27,6 +27,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _sql.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        // All test requests share one "client IP"; the concurrency tests fire 20 at once.
+        builder.UseSetting("RateLimiting:BookingsPerMinute", "100000");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();
