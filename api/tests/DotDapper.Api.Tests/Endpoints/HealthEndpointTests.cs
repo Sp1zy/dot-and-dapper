@@ -1,33 +1,29 @@
 using System.Net;
 using System.Net.Http.Json;
 using DotDapper.Api.Endpoints;
-using Microsoft.AspNetCore.Mvc.Testing;
+using DotDapper.Api.Tests.Infrastructure;
 
-namespace DotDapper.Api.Tests;
+namespace DotDapper.Api.Tests.Endpoints;
 
-public sealed class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+[Collection(ApiCollection.Name)]
+public sealed class HealthEndpointTests(ApiFactory factory)
 {
     [Fact]
     public async Task Health_returns_ok()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/api/health");
+        var response = await factory.CreateClient().GetAsync("/api/health");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<HealthEndpoints.HealthResponse>();
         Assert.NotNull(body);
         Assert.Equal("ok", body.Status);
-        Assert.Equal("DotDapper.Api", body.Service);
+        Assert.Equal(ApiFactory.Now, body.Time);
     }
 
     [Fact]
     public async Task Unknown_route_returns_404()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/api/does-not-exist");
+        var response = await factory.CreateClient().GetAsync("/api/does-not-exist");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
