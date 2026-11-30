@@ -1,0 +1,22 @@
+# OS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+.vs/
+
+# Client
+node_modules/
+client/dist/
+*.log
+
+# .NET
+bin/
+obj/
+TestResults/
+
+# Secrets
+.env
+.env.*
+!.env.example

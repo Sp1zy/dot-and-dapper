@@ -1,0 +1,22 @@
+/* Design tokens lifted from docs/design/mockup.html */
+:root {
+  --cream: #f6ecd9;
+  --paper: #fffaf0;
+  --red: #c8102e;
+  --red-d: #9e0c24;
+  --navy: #1d2a44;
+  --mint: #9fd8cb;
+  --ink: #1d1a17;
+  --muted: #6b5f52;
+
+  --font-display: 'Alfa Slab One', serif;
+  --font-script: 'Pacifico', cursive;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --shadow-hard: 6px 6px 0 var(--navy);
+
+  /* Barber-pole tile: two red/white/navy/white repeats on the diagonal, tiles seamlessly. */
+  --pole: linear-gradient(135deg, var(--red) 0 12.5%, #fff 12.5% 25%, var(--navy) 25% 37.5%, #fff 37.5% 50%,
+    var(--red) 50% 62.5%, #fff 62.5% 75%, var(--navy) 75% 87.5%, #fff 87.5%);
+}
