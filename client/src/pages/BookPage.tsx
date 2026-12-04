@@ -7,13 +7,14 @@ import { LoadError } from '../components/LoadError'
 import { PoleDivider } from '../components/PoleDivider'
 import { SectionHead } from '../components/SectionHead'
 import { currentLang } from '../i18n'
-import { currentStep, formatPrice, longDate, readParams, withChoice, type BookingParams } from '../lib/booking'
+import { currentStep, formatPrice, longDate, readParams, toSearch, withChoice, type BookingParams } from '../lib/booking'
 import { BarberStep } from './book/BarberStep'
 import { DetailsStep, type DetailsValues, type FieldErrors } from './book/DetailsStep'
 import { ServiceStep } from './book/ServiceStep'
 import { StepList } from './book/StepList'
 import { TicketStub } from './book/TicketStub'
 import { TimeStep } from './book/TimeStep'
+import { usePageTitle } from '../lib/usePageTitle'
 import styles from './book/Book.module.css'
 
 const FORM_ID = 'booking-details'
@@ -28,7 +29,7 @@ export function BookPage() {
   const lang = currentLang()
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const params = readParams(searchParams)
   const notice = (location.state as { notice?: Notice } | null)?.notice
 
@@ -46,10 +47,10 @@ export function BookPage() {
   const slot = times.data?.times.find(s => s.time === params.time)
 
   const choose = (key: keyof BookingParams, value: string, replace = false) =>
-    setSearchParams(withChoice(params, key, value), { replace })
+    navigate({ search: toSearch(withChoice(params, key, value)) }, { replace })
 
   const backToTimes = (why: Notice) =>
-    navigate({ search: withChoice(params, 'date', params.date).toString() }, { state: { notice: why } })
+    navigate({ search: toSearch(withChoice(params, 'date', params.date)) }, { state: { notice: why } })
 
   // A time from an old link or another tab that is no longer free: send them back to pick again.
   useEffect(() => {
@@ -101,6 +102,7 @@ export function BookPage() {
   const failed = create.isError && !serverErrors && !(err && [409, 422].includes(err.status))
 
   const titles = { 1: t('flow.service.title'), 2: t('flow.barber.title'), 3: t('flow.time.title'), 4: t('flow.details.title') }
+  usePageTitle(titles[step], t('pageTitle.book'))
   const barberName = params.barber === 'any' ? t('flow.barber.any') : barber?.name
   const when = params.date && params.time ? `${longDate(params.date, lang)} · ${params.time}` : undefined
 
@@ -134,7 +136,7 @@ export function BookPage() {
     <>
       <section className={`stripes-soft ${styles.page}`} aria-labelledby="book-title">
         <div className="wrap">
-          <SectionHead id="book-title" kicker={t('flow.kicker')} title={t('flow.title')} variant="boxed" />
+          <SectionHead id="book-title" kicker={t('flow.kicker')} title={t('flow.title')} variant="boxed" level={1} />
           <div className={styles.ticket}>
             <div className={styles.main}>
               <StepList current={step} params={params} />

@@ -15,10 +15,26 @@
 .links { display: flex; gap: 28px; font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
 .links a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .right { display: flex; align-items: center; gap: 14px; }
+.bookShort { display: none; }
+.skip {
+  position: absolute; left: 16px; top: -60px; z-index: 10; padding: 10px 16px; border-radius: 12px;
+  background: var(--navy); color: var(--cream); font-weight: 700; border: 3px solid var(--cream);
+}
+.skip:focus { top: 12px; }
 @media (max-width: 900px) {
   .links { display: none; }
-  .bookBtn { display: none; }
+  .bookBtn { min-height: 44px; padding: 8px 16px; font-size: 15px; }
+  .bookLong { display: none; }
+  .bookShort { display: inline; }
+}
+@media (max-width: 380px) {
+  /* Smallest phones: keep the badge, hide the wordmark visually (still read out as the link's name). */
+  .logoText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 420px) {
   .logoText small { display: none; }
+  .logoText b { font-size: 18px; }
+  .badge { width: 42px; height: 42px; font-size: 12px; }
+  .inner { gap: 10px; }
+  .right { gap: 10px; }
 }

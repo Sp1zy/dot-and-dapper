@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import type { BookingParams, Step } from '../../lib/booking'
-import { upToStep } from '../../lib/booking'
+import { toSearch, upToStep } from '../../lib/booking'
 import styles from './Book.module.css'
 
 const STEPS: { step: Step; key: 'service' | 'barber' | 'time' | 'details' }[] = [
@@ -21,7 +21,7 @@ export function StepList({ current, params }: { current: Step; params: BookingPa
         if (step < current) {
           return (
             <li key={key}>
-              <Link className={`${styles.step} ${styles.stepDone}`} to={{ search: upToStep(params, step).toString() }}>
+              <Link className={`${styles.step} ${styles.stepDone}`} to={{ search: toSearch(upToStep(params, step)) }}>
                 <i aria-hidden="true">✓</i>
                 {label}
                 <span className="sr-only"> ({t('flow.steps.done')})</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentStep, dayParts, formatPrice, formatWhen, longDate, readParams, upToStep, withChoice } from './booking'
+import { currentStep, dayParts, formatPrice, formatWhen, longDate, readParams, toSearch, upToStep, withChoice } from './booking'
 
 describe('readParams', () => {
   it('reads the choices from the URL', () => {
@@ -24,6 +24,13 @@ describe('withChoice', () => {
 
   it('adds the next choice', () => {
     expect(withChoice({ service: 'skin-fade' }, 'barber', 'any').toString()).toBe('service=skin-fade&barber=any')
+  })
+})
+
+describe('toSearch', () => {
+  it('keeps times readable in the URL', () => {
+    expect(toSearch(withChoice({ service: 's', barber: 'b', date: '2026-12-04' }, 'time', '10:30'))).toBe('?service=s&barber=b&date=2026-12-04&time=10:30')
+    expect(toSearch(new URLSearchParams())).toBe('')
   })
 })
 

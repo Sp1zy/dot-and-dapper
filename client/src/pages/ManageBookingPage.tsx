@@ -10,6 +10,7 @@ import { formatPrice, formatWhen } from '../lib/booking'
 import { TicketStub } from './book/TicketStub'
 import book from './book/Book.module.css'
 import msg from './MessagePage.module.css'
+import { usePageTitle } from '../lib/usePageTitle'
 import styles from './ManageBookingPage.module.css'
 
 /**
@@ -27,6 +28,7 @@ export function ManageBookingPage() {
   const booking = useBooking(code, token, lang)
   const cancel = useCancelBooking(code, token)
   const [confirming, setConfirming] = useState(false)
+  usePageTitle(code, t('pageTitle.manage'))
 
   const notFound = !token || (booking.error instanceof ApiError && booking.error.status === 404)
   if (notFound) {

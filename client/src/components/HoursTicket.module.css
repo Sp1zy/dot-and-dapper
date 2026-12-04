@@ -22,3 +22,5 @@
 .closed i { background: var(--red); }
 .skeleton { height: 14px; border-radius: 6px; background: #eadfca; margin: 9px 0; }
 @keyframes blink { 50% { opacity: .35; } }
+@media (max-width: 420px) { .ticket { width: min(250px, calc(100vw - 110px)); padding: 18px 18px; } }
+@media (max-width: 360px) { .ticket { width: calc(100vw - 64px); } }

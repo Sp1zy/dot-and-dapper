@@ -2,3 +2,10 @@
 .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
 .brand { font-size: 28px; }
 .small { opacity: .7; font-size: 13px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.motion {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(246,236,217,.6);
+  background: transparent; color: var(--cream); font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.motion:hover { border-color: var(--cream); }
+.motion span { font-size: 11px; margin-right: 4px; }

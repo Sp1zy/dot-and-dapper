@@ -3,7 +3,7 @@
 A full-stack booking system for a (fictional) retro barbershop in Malmö.
 Customers pick a service, a barber and a free time, and the system guarantees no double bookings.
 
-> **Status:** 🚧 Milestone 5 of 8 — you can book, view and cancel a chair end to end (EN/SV). Polish + accessibility pass is next. See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Milestone 6 of 8 — booking works end to end in English and Swedish, with an accessibility and mobile pass done. Deploying it is next. See the [build plan](docs/PLAN.md).
 
 ![Home page](docs/design/app-1.png)
 
@@ -102,6 +102,19 @@ The logic lives in a pure `AvailabilityCalculator` (no database, no clock) with 
 - **Losing the race is handled.** If the API answers `409` (someone booked that time a moment ago), you go back to the time step with a "Just taken!" message and freshly loaded times. `400` field errors from the API are shown next to the right input.
 - **Confirmation = manage page.** After booking you land on `/booking/{code}?token=…`, the same private page you can bookmark to view or cancel later (cancel asks for confirmation; inside 24 h it explains to call the shop instead).
 - **Accessible.** Each step moves keyboard focus to its heading, choices are buttons with `aria-pressed`, the step list marks the current step with `aria-current`, and form errors are linked with `aria-describedby`.
+
+## Accessibility
+
+- **Automated:** every page and every booking step is scanned with [axe-core](https://github.com/dequelabs/axe-core) in the test suite (`src/pages/Accessibility.test.tsx`), so a regression fails CI.
+- **In a real browser:** axe with the WCAG 2.0/2.1/2.2 A + AA and best-practice rules (including colour contrast and tap-target size) → **0 issues** on 7 pages × 2 languages × 3 screen widths (1440, 390 and 320 px).
+- **Keyboard:** "Skip to content" link, visible focus everywhere, and focus moves to the heading of each new booking step.
+- **Screen readers:** one `h1` per page, translated tab titles (`Who do you want? · Book a chair · Dot & Dapper`), `lang` switches with the language, choices are buttons with `aria-pressed`, the step list uses `aria-current="step"`, form errors are linked with `aria-describedby`, and alerts use `role="alert"`.
+- **Motion:** `prefers-reduced-motion` turns off every animation, and a **Pause animations** button in the footer stops the spinning barber poles for anyone (WCAG 2.2.2); the choice is remembered.
+- **Small phones:** checked down to 320 px wide; nothing is cut off.
+
+| Form errors on a phone |
+|---|
+| ![Form errors](docs/design/app-mobile-details-errors.png) |
 
 ## Tests
 

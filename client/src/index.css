@@ -11,6 +11,7 @@ button { font: inherit; }
 
 /* Shared building blocks */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 380px) { .wrap { padding: 0 16px; } }
 .slab { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; }
 .script { font-family: var(--font-script); font-weight: 400; }
 .mono { font-family: var(--font-mono); }
@@ -39,6 +40,9 @@ button { font: inherit; }
     transparent 37.5% 50%, rgba(200,16,46,.28) 50% 62.5%, transparent 62.5% 75%, rgba(246,236,217,.08) 75% 87.5%, transparent 87.5%);
   background-size: 160px 160px;
 }
+
+main:focus { outline: none; }
+.motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

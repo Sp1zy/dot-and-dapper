@@ -48,3 +48,11 @@
   .burst { width: 92px; height: 92px; top: -26px; right: -8px; font-size: 11px; }
   .burst b { font-size: 19px; }
 }
+@media (max-width: 420px) {
+  .side { gap: 14px; }
+  .pole { width: 44px; }
+  .poleGlass { height: 110px; }
+}
+@media (max-width: 360px) {
+  .pole { display: none; }
+}

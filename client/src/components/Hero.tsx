@@ -14,7 +14,7 @@ export function Hero() {
           </div>
           <p className={`script ${styles.kicker}`}>{t('hero.kicker')}</p>
           <h1 id="hero-title" className={`slab ${styles.title}`}>
-            {t('hero.titleTop')}<br /><span>{t('hero.titleBottom')}</span>
+            {t('hero.titleTop')}{' '}<br /><span>{t('hero.titleBottom')}</span>
           </h1>
           <p className={styles.text}>{t('hero.text')}</p>
           <div className={styles.actions}>

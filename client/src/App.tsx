@@ -21,7 +21,7 @@ function Layout() {
     <>
       <ScrollToTop />
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

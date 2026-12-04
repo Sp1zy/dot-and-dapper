@@ -48,6 +48,12 @@ export function upToStep(current: BookingParams, step: Step): URLSearchParams {
   return sp
 }
 
+/** "?service=…&time=10:30": keeps the colon readable in links people may copy and share. */
+export const toSearch = (sp: URLSearchParams) => {
+  const qs = sp.toString().replace(/%3A/g, ':')
+  return qs ? `?${qs}` : ''
+}
+
 export function currentStep(p: BookingParams, known: { service?: boolean; barber?: boolean } = {}): Step {
   if (!p.service || known.service === false) return 1
   if (!p.barber || known.barber === false) return 2

@@ -133,4 +133,10 @@ a.stepDone:hover { box-shadow: 3px 3px 0 var(--navy); }
   .choices { grid-template-columns: 1fr; }
   .barbers { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 520px) {
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .step { font-size: 12px; letter-spacing: .04em; padding: 6px 10px 6px 6px; height: 100%; }
+  .step i { width: 24px; height: 24px; flex-shrink: 0; }
+  .barbers { grid-template-columns: 1fr; }
+}
 @media (max-width: 400px) { .slots { grid-template-columns: repeat(3, 1fr); } }
