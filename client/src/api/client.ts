@@ -1,21 +1,50 @@
+/** RFC 7807 problem details as returned by the API (validation errors live in `errors`). */
+export type Problem = { title?: string; detail?: string; status?: number; errors?: Record<string, string[]> }
+
 export class ApiError extends Error {
   readonly status: number
+  readonly problem: Problem | undefined
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, problem?: Problem) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.problem = problem
   }
 }
 
 /** API base URL. Empty in dev (Vite proxies /api); set VITE_API_URL in production. */
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
-export async function apiGet<T>(path: string, params?: Record<string, string | undefined>, signal?: AbortSignal): Promise<T> {
+function url(path: string, params?: Record<string, string | undefined>) {
   const query = new URLSearchParams()
   for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined) query.set(k, v)
   const qs = query.toString()
-  const res = await fetch(`${BASE}${path}${qs ? `?${qs}` : ''}`, { signal, headers: { Accept: 'application/json' } })
-  if (!res.ok) throw new ApiError(res.status, `GET ${path} → ${res.status}`)
+  return `${BASE}${path}${qs ? `?${qs}` : ''}`
+}
+
+async function readProblem(res: Response): Promise<Problem | undefined> {
+  try {
+    return (await res.json()) as Problem
+  } catch {
+    return undefined
+  }
+}
+
+async function send<T>(method: string, path: string, params?: Record<string, string | undefined>, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url(path, params), {
+    method,
+    signal,
+    headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!res.ok) throw new ApiError(res.status, `${method} ${path} → ${res.status}`, await readProblem(res))
   return (await res.json()) as T
 }
+
+export const apiGet = <T>(path: string, params?: Record<string, string | undefined>, signal?: AbortSignal) =>
+  send<T>('GET', path, params, undefined, signal)
+
+export const apiPost = <T>(path: string, body: unknown) => send<T>('POST', path, undefined, body)
+
+export const apiDelete = <T>(path: string, params?: Record<string, string | undefined>) => send<T>('DELETE', path, params)

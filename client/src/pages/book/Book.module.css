@@ -1,0 +1,136 @@
+/* Booking flow, ported from the "Booking" section of docs/design/mockup.html */
+.page { padding: 70px 0 90px; }
+
+.ticket {
+  background: var(--paper); border: 4px solid var(--navy); border-radius: 30px; box-shadow: 12px 12px 0 var(--red);
+  display: grid; grid-template-columns: 1fr 320px; overflow: hidden; margin-top: 34px;
+}
+.main { padding: 36px 40px; min-width: 0; }
+
+/* Step pills */
+.steps { display: flex; gap: 10px; flex-wrap: wrap; list-style: none; }
+.step {
+  display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
+  padding: 8px 14px 8px 8px; border-radius: 999px; border: 2px solid var(--navy); background: var(--cream); color: var(--navy);
+}
+.step i {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal;
+  font-family: var(--font-display); background: var(--navy); color: var(--cream); font-size: 12px;
+}
+.stepDone { background: var(--mint); }
+a.stepDone:hover { box-shadow: 3px 3px 0 var(--navy); }
+.stepNow { background: var(--red); color: var(--cream); border-color: var(--red); }
+.stepNow i { background: var(--cream); color: var(--red); }
+
+.stepTitle { font-size: clamp(24px, 3vw, 30px); color: var(--navy); margin: 28px 0 18px; line-height: 1.1; }
+.stepTitle:focus { outline: none; }
+.label { font-family: var(--font-display); font-weight: 400; color: var(--navy); font-size: 20px; margin: 24px 0 12px; }
+.loading { padding: 30px 0; color: var(--muted); }
+
+/* Service + barber choices */
+.choices { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.choice, .barber {
+  width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 4px;
+  padding: 16px 18px; border-radius: 18px; border: 3px solid var(--navy); background: var(--cream); color: var(--ink);
+  cursor: pointer; transition: transform .12s, box-shadow .12s;
+}
+.choice:hover, .barber:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--navy); }
+.choice[aria-pressed='true'], .barber[aria-pressed='true'] { background: var(--navy); color: var(--cream); box-shadow: 4px 4px 0 var(--red); }
+.choice[aria-pressed='true'] .choiceName, .barber[aria-pressed='true'] .choiceName,
+.choice[aria-pressed='true'] .choicePrice { color: var(--cream); }
+.choice[aria-pressed='true'] .choiceText, .choice[aria-pressed='true'] .choiceMeta,
+.barber[aria-pressed='true'] .choiceText, .barber[aria-pressed='true'] .choiceMeta { color: rgba(246,236,217,.8); }
+.choiceRow { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.choiceName { font-size: 19px; color: var(--navy); }
+.choicePrice { font-family: var(--font-display); color: var(--red); font-size: 19px; white-space: nowrap; }
+.choiceText { font-size: 14px; color: var(--muted); }
+.choiceMeta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+
+.barbers { grid-template-columns: repeat(4, 1fr); }
+.barber { align-items: center; text-align: center; }
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--navy); display: grid; place-items: center;
+  font-size: 28px; color: var(--cream); position: relative; overflow: hidden; margin-bottom: 6px;
+}
+.avatar::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 8px, transparent 8px 16px); }
+.avatar span { position: relative; }
+.avatarAny { background: var(--pole); background-size: 40px 40px; color: var(--navy); }
+.avatarAny span { background: var(--cream); border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; font-size: 22px; }
+.tagline { color: var(--red); font-size: 16px; }
+.barber[aria-pressed='true'] .tagline { color: var(--mint); }
+
+/* Days + times */
+.days { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 8px 2px; list-style: none; scroll-snap-type: x proximity; }
+.days li { scroll-snap-align: start; }
+.day {
+  min-width: 70px; text-align: center; padding: 8px; border-radius: 16px; border: 3px solid var(--navy);
+  background: var(--cream); cursor: pointer; color: var(--navy); display: block;
+}
+.day small { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+.day b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.1; }
+.day[aria-pressed='true'] { background: var(--red); box-shadow: 3px 3px 0 var(--navy); }
+.day[aria-pressed='true'] small, .day[aria-pressed='true'] b { color: var(--cream); }
+.dayOff { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+
+.slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; list-style: none; }
+.slot {
+  width: 100%; display: block; padding: 11px 0; text-align: center; border-radius: 12px; border: 2px solid var(--navy);
+  font-family: var(--font-mono); font-size: 15px; background: #fff; color: var(--ink); cursor: pointer; transition: transform .12s;
+}
+.slot:hover { transform: translateY(-2px); }
+.slot[aria-pressed='true'] { background: var(--navy); color: var(--cream); box-shadow: 3px 3px 0 var(--red); }
+.skeleton { background: rgba(29,42,68,.08); border-color: transparent; min-height: 44px; animation: pulse 1.2s ease-in-out infinite; }
+.day.skeleton { min-height: 82px; }
+@keyframes pulse { 50% { opacity: .5; } }
+
+.empty { color: var(--muted); padding: 10px 0; }
+.linkBtn { background: none; border: 0; color: var(--red); font-weight: 700; cursor: pointer; text-decoration: underline; }
+.notice {
+  margin-bottom: 8px; padding: 12px 16px; border-radius: 14px; border: 3px solid var(--red); background: #fde7e4;
+  color: var(--red-d); font-weight: 700;
+}
+
+/* Details form */
+.form { display: grid; gap: 18px; max-width: 460px; }
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; color: var(--navy); }
+.optional { font-weight: 400; color: var(--muted); }
+.field input {
+  font: inherit; padding: 12px 14px; border-radius: 12px; border: 3px solid var(--navy); background: #fff; color: var(--ink);
+}
+.field input[aria-invalid='true'] { border-color: var(--red); background: #fff6f5; }
+.hint { color: var(--muted); font-size: 13px; }
+.error { color: var(--red-d); font-size: 14px; font-weight: 700; }
+
+/* Ticket stub */
+.stub { border-left: 4px dashed var(--navy); padding: 36px 30px; display: flex; flex-direction: column; position: relative; }
+.stub::before, .stub::after {
+  content: ''; position: absolute; left: -20px; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--cream); border: 4px solid var(--navy);
+}
+.stub::before { top: -22px; }
+.stub::after { bottom: -22px; }
+.stubKicker { color: var(--red); font-size: 22px; }
+.stubTitle { font-size: 28px; color: var(--navy); line-height: 1; }
+.stub dl { margin-top: 22px; display: grid; gap: 10px; }
+.stub dt { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.stub dd { font-family: var(--font-display); color: var(--navy); font-size: 18px; line-height: 1.2; }
+.pending { font-family: var(--font-body); font-size: 15px; color: var(--muted); font-style: italic; }
+.total { margin-top: 18px; padding-top: 14px; border-top: 3px dotted var(--navy); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.total span { font-size: 12px; }
+.total b { font-family: var(--font-display); font-size: 30px; color: var(--red); font-weight: 400; white-space: nowrap; }
+.confirm { margin-top: 26px; width: 100%; }
+.confirm:disabled { opacity: .6; cursor: wait; transform: none; }
+.fine { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+@media (max-width: 1100px) { .barbers { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) {
+  .ticket { grid-template-columns: 1fr; }
+  .main { padding: 26px 20px; }
+  .stub { border-left: 0; border-top: 4px dashed var(--navy); padding: 28px 20px; }
+  .stub::before, .stub::after { display: none; }
+  .slots { grid-template-columns: repeat(4, 1fr); }
+  .choices { grid-template-columns: 1fr; }
+  .barbers { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 400px) { .slots { grid-template-columns: repeat(3, 1fr); } }

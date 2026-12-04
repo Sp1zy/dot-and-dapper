@@ -1,0 +1,26 @@
+.ticket { margin-top: 0; }
+.kicker { color: var(--red); font-size: 26px; }
+.title { color: var(--navy); font-size: clamp(30px, 4.5vw, 44px); line-height: 1.05; margin-top: 4px; }
+
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 36px; margin-top: 26px; }
+.facts dt { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.facts dd { font-weight: 700; color: var(--navy); font-size: 17px; }
+.code dd { font-size: 26px; letter-spacing: .08em; color: var(--red); }
+
+.keep, .cancelled { margin-top: 24px; padding: 14px 18px; border-radius: 14px; border: 2px dashed var(--navy); background: var(--cream); max-width: 560px; }
+.cancelled { border-style: solid; border-color: var(--red); color: var(--red-d); font-weight: 700; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 26px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.confirm p { width: 100%; color: var(--navy); }
+.note { color: var(--muted); font-size: 15px; max-width: 520px; }
+
+.stamp {
+  align-self: center; margin-top: 18px; padding: 6px 18px; border: 4px solid var(--red); border-radius: 10px;
+  color: var(--red); font-size: 28px; text-transform: uppercase; transform: rotate(-8deg); letter-spacing: .06em;
+}
+
+@media (max-width: 900px) {
+  .facts { grid-template-columns: 1fr 1fr; }
+  .code { grid-column: 1 / -1; }
+}

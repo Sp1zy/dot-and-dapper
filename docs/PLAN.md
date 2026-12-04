@@ -150,7 +150,7 @@ This lives in a pure `AvailabilityService` class with lots of unit tests: edge o
 | 2 ✅ | Data + read API | Migrations, seed data (3 barbers, 6 services, hours), `GET` services, barbers and availability, with unit tests |
 | 3 ✅ | Booking API | `POST` / `GET` / `DELETE` bookings, slot table, concurrency integration test passing |
 | 4 ✅ | Home page | Mockup design rebuilt in React components, fed by the API |
-| 5 | Booking flow | All 5 steps, URL state, 409 handling, confirmation ticket, manage page |
+| 5 ✅ | Booking flow | All 5 steps, URL state, 409 handling, confirmation ticket, manage page |
 | 6 | i18n + polish | EN/SV complete, a11y pass, reduced motion, mobile QA |
 | 7 | Ship | Deployed to Netlify + Azure, README with screenshots and an architecture diagram |
 | 8 | Portfolio | New card in `~/Desktop/Portfolio/projects.json` (public, live + repo links), with a custom `booking` preview: an animated week grid where slots fill in |

@@ -3,13 +3,25 @@
 A full-stack booking system for a (fictional) retro barbershop in Malmö.
 Customers pick a service, a barber and a free time, and the system guarantees no double bookings.
 
-> **Status:** 🚧 Milestone 4 of 8 — home page live on the API (EN/SV). Booking flow UI is next. See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Milestone 5 of 8 — you can book, view and cancel a chair end to end (EN/SV). Polish + accessibility pass is next. See the [build plan](docs/PLAN.md).
 
 ![Home page](docs/design/app-1.png)
 
 | Menu | Barbers (live next-free times) | Mobile (Swedish) |
 |---|---|---|
 | ![Menu](docs/design/app-2.png) | ![Barbers](docs/design/app-3.png) | ![Mobile](docs/design/app-mobile-1.png) |
+
+### Booking flow
+
+Service → barber (or **any barber**) → day & time → details → confirmed ticket with a private link to view or cancel.
+
+| Pick a barber | Pick a day and time | Your details |
+|---|---|---|
+| ![Barber step](docs/design/app-book-2-barber.png) | ![Time step](docs/design/app-book-3-time.png) | ![Details step](docs/design/app-book-4-details.png) |
+
+| Confirmed ticket | Someone else got there first | Mobile (Swedish) | Cancelled (Swedish) |
+|---|---|---|---|
+| ![Confirmed](docs/design/app-book-5-confirmed.png) | ![Just taken](docs/design/app-book-taken.png) | ![Mobile time step](docs/design/app-mobile-book-time-sv.png) | ![Cancelled](docs/design/app-mobile-cancelled-sv.png) |
 
 ## Stack
 
@@ -82,6 +94,14 @@ All times are stored in UTC and converted to `Europe/Stockholm`, so summer/winte
 Guest bookings get a short code (`DD-7K3QX`) and a 256-bit manage token. Only the token's SHA-256 hash is stored. Phone numbers are normalised to E.164 (`070-123 45 67` → `+46701234567`). Creating bookings is rate-limited per IP.
 
 The logic lives in a pure `AvailabilityCalculator` (no database, no clock) with its own unit tests; `AvailabilityService` loads the data and feeds it in.
+
+### How the booking flow works (client)
+
+- **The URL is the state.** Every choice is a query parameter (`/book?service=skin-fade&barber=any&date=2026-12-10&time=10:30`), so refresh, the back button and shared links all land on the right step. Changing an earlier choice clears the later ones, and a link to a service, barber or time that no longer exists falls back to the step where you can pick again.
+- **Only real free times.** The day strip comes from `/api/availability/days` (closed and full days are disabled, the first free day is picked for you); the time grid from `/api/availability`.
+- **Losing the race is handled.** If the API answers `409` (someone booked that time a moment ago), you go back to the time step with a "Just taken!" message and freshly loaded times. `400` field errors from the API are shown next to the right input.
+- **Confirmation = manage page.** After booking you land on `/booking/{code}?token=…`, the same private page you can bookmark to view or cancel later (cancel asks for confirmation; inside 24 h it explains to call the shop instead).
+- **Accessible.** Each step moves keyboard focus to its heading, choices are buttons with `aria-pressed`, the step list marks the current step with `aria-current`, and form errors are linked with `aria-describedby`.
 
 ## Tests
 

@@ -4,6 +4,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { BookPage } from './pages/BookPage'
 import { HomePage } from './pages/HomePage'
+import { ManageBookingPage } from './pages/ManageBookingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 function ScrollToTop() {
@@ -34,6 +35,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="book" element={<BookPage />} />
+        <Route path="booking/:code" element={<ManageBookingPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

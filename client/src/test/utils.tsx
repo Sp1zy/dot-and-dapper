@@ -43,15 +43,15 @@ export const barbers: Barber[] = [
   { id: 'ali', name: 'Ali', initial: 'A', color: '#2c8a74', tagline: 'Razor sharp', services: ['skin-fade'], nextFree: null },
 ]
 
-type Routes = Record<string, (url: URL) => unknown>
+type Routes = Record<string, (url: URL, init: RequestInit | undefined) => unknown>
 
 /** Stub global fetch with a tiny router: path → JSON body. Unknown paths → 404. */
 export function mockApi(routes: Routes) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost')
     const handler = routes[url.pathname]
     if (!handler) return new Response('not found', { status: 404 })
-    const body = handler(url)
+    const body = handler(url, init)
     if (body instanceof Response) return body
     return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
   })

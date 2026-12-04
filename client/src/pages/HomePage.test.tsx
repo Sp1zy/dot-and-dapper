@@ -106,6 +106,6 @@ describe('Home page', () => {
 
     await userEvent.click(screen.getAllByRole('link', { name: 'Book a chair →' })[0])
 
-    expect(await screen.findByRole('heading', { name: 'Online booking opens soon' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'What are we doing today?' })).toBeInTheDocument()
   })
 })
