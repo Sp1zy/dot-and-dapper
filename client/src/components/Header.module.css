@@ -16,11 +16,13 @@
 .links a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .right { display: flex; align-items: center; gap: 14px; }
 .bookShort { display: none; }
+/* Fixed to the viewport (not the header) so content above the header, like the demo banner, can't reveal it. */
 .skip {
-  position: absolute; left: 16px; top: -60px; z-index: 10; padding: 10px 16px; border-radius: 12px;
+  position: fixed; left: 16px; top: 12px; z-index: 100; padding: 10px 16px; border-radius: 12px;
   background: var(--navy); color: var(--cream); font-weight: 700; border: 3px solid var(--cream);
+  box-shadow: 4px 4px 0 var(--red); transform: translateY(calc(-100% - 24px));
 }
-.skip:focus { top: 12px; }
+.skip:focus { transform: none; }
 @media (max-width: 900px) {
   .links { display: none; }
   .bookBtn { min-height: 44px; padding: 8px 16px; font-size: 15px; }
