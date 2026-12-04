@@ -3,6 +3,10 @@ import type { Messages } from './en'
 const sv: Messages = {
   tagline: 'Barberare · Malmö',
   nav: { services: 'Tjänster', barbers: 'Barberare', book: 'Boka', language: 'Språk', main: 'Huvudmeny', skip: 'Hoppa till innehållet' },
+  demo: {
+    label: 'Demo',
+    text: 'Bokningar i den här demon sparas bara i din webbläsare. Inga riktiga tider bokas.',
+  },
   motion: { pause: 'Pausa animationer', play: 'Spela animationer' },
   pageTitle: { home: 'Barberare i Malmö', book: 'Boka en stol', manage: 'Din bokning', notFound: 'Sidan finns inte' },
   cta: { book: 'Boka en stol', bookArrow: 'Boka en stol →', menu: 'Se menyn', start: 'Börja boka →' },

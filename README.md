@@ -3,6 +3,8 @@
 A full-stack booking system for a (fictional) retro barbershop in Malmö.
 Customers pick a service, a barber and a free time, and the system guarantees no double bookings.
 
+**▶ Live demo: https://sp1zy.github.io/dot-and-dapper/**: the full booking flow in your browser. The demo build answers API calls in the browser ([`client/src/api/demo`](client/src/api/demo)) with the same data and rules as the real API, so bookings are saved only on your device. Hosting the real API + SQL Server is the next milestone.
+
 > **Status:** 🚧 Milestone 6 of 8 — booking works end to end in English and Swedish, with an accessibility and mobile pass done. Deploying it is next. See the [build plan](docs/PLAN.md).
 
 ![Home page](docs/design/app-1.png)
@@ -115,6 +117,19 @@ The logic lives in a pure `AvailabilityCalculator` (no database, no clock) with 
 | Form errors on a phone |
 |---|
 | ![Form errors](docs/design/app-mobile-details-errors.png) |
+
+## Live demo build
+
+The public demo is deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`:
+
+- `VITE_DEMO=true` swaps the network layer for an in-browser version of the API (`client/src/api/demo/demoApi.ts`): same services, barbers and working hours as the seed data, the same availability rules (15-min slots, whole service must fit, 2 h lead time, 30 days ahead, 24 h cancellation), and no double bookings. Some times are pre-filled as booked so the calendar looks like a real shop.
+- `BASE_PATH=/dot-and-dapper/` sets Vite's `base` and React Router's `basename`; `404.html` is a copy of `index.html` so private links like `/booking/DD-K7Q2M?token=…` work on a static host.
+- A banner on every page says it's a demo. The demo code is loaded only in that build.
+
+```bash
+cd client
+VITE_DEMO=true npm run dev   # try the demo locally, no API or database needed
+```
 
 ## Tests
 

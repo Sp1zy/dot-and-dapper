@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, Route, Routes, useLocation } from 'react-router'
+import { DemoBanner } from './components/DemoBanner'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { BookPage } from './pages/BookPage'
@@ -20,6 +21,7 @@ function Layout() {
   return (
     <>
       <ScrollToTop />
+      <DemoBanner />
       <Header />
       <main id="main" tabIndex={-1}>
         <Outlet />

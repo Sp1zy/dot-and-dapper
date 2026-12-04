@@ -1,6 +1,10 @@
 const en = {
   tagline: 'Barbers · Malmö',
   nav: { services: 'Services', barbers: 'Barbers', book: 'Book', language: 'Language', main: 'Main', skip: 'Skip to content' },
+  demo: {
+    label: 'Demo',
+    text: 'Bookings in this demo are saved only in your browser. No real appointments are made.',
+  },
   motion: { pause: 'Pause animations', play: 'Play animations' },
   pageTitle: { home: 'Barbers in Malmö', book: 'Book a chair', manage: 'Your booking', notFound: 'Page not found' },
   cta: { book: 'Book a chair', bookArrow: 'Book a chair →', menu: 'See the menu', start: 'Start booking →' },

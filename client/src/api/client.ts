@@ -31,7 +31,18 @@ async function readProblem(res: Response): Promise<Problem | undefined> {
   }
 }
 
+/** Public demo build: no server, requests are answered in the browser (see api/demo/demoApi.ts). */
+const DEMO = import.meta.env.VITE_DEMO === 'true'
+
 async function send<T>(method: string, path: string, params?: Record<string, string | undefined>, body?: unknown, signal?: AbortSignal): Promise<T> {
+  if (DEMO) {
+    const { handle } = await import('./demo/demoApi')
+    await new Promise(r => setTimeout(r, 250)) // feel like a network call
+    signal?.throwIfAborted()
+    const res = handle(method, path, params ?? {}, body)
+    if (res.status >= 400) throw new ApiError(res.status, `${method} ${path} → ${res.status}`, res.body as Problem)
+    return structuredClone(res.body) as T
+  }
   const res = await fetch(url(path, params), {
     method,
     signal,
