@@ -412,6 +412,53 @@ namespace DotDapper.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DotDapper.Api.Domain.StaffUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BarberId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BarberId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("StaffUsers", t =>
+                        {
+                            t.HasCheckConstraint("CK_StaffUser_Barber", "([Role] = 'Barber' AND [BarberId] IS NOT NULL) OR ([Role] = 'Owner' AND [BarberId] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("DotDapper.Api.Domain.TimeOff", b =>
                 {
                     b.Property<int>("Id")
@@ -678,6 +725,16 @@ namespace DotDapper.Api.Data.Migrations
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DotDapper.Api.Domain.StaffUser", b =>
+                {
+                    b.HasOne("DotDapper.Api.Domain.Barber", "Barber")
+                        .WithMany()
+                        .HasForeignKey("BarberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Barber");
                 });
 
             modelBuilder.Entity("DotDapper.Api.Domain.TimeOff", b =>

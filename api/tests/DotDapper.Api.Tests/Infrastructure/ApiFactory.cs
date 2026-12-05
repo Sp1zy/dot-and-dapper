@@ -20,6 +20,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
+    public const string SigningKey = "test-signing-key-0123456789-0123456789";
+    public const string DemoPassword = "dapper-demo";
+
     public FakeTimeProvider Clock { get; } = new(Now);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -29,6 +32,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Database:MigrateOnStartup", "true");
         // All test requests share one "client IP"; the concurrency tests fire 20 at once.
         builder.UseSetting("RateLimiting:BookingsPerMinute", "100000");
+        builder.UseSetting("RateLimiting:LoginsPerMinute", "100000");
+        builder.UseSetting("Jwt:SigningKey", SigningKey);
+        builder.UseSetting("Staff:SeedDemoAccounts", "true");
+        builder.UseSetting("Staff:DemoPassword", DemoPassword);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();

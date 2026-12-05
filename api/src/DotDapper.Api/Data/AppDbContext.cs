@@ -13,6 +13,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<TimeOff> TimeOff => Set<TimeOff>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingSlot> BookingSlots => Set<BookingSlot>();
+    public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -89,6 +90,19 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasKey(x => new { x.BarberId, x.SlotStartUtc });
             e.HasIndex(x => x.BookingId);
             e.HasOne<Barber>().WithMany().HasForeignKey(x => x.BarberId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<StaffUser>(e =>
+        {
+            e.HasIndex(x => x.Email).IsUnique();
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.DisplayName).HasMaxLength(80);
+            e.Property(x => x.PasswordHash).HasMaxLength(200);
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(16);
+            e.HasOne(x => x.Barber).WithMany().HasForeignKey(x => x.BarberId).OnDelete(DeleteBehavior.Restrict);
+            // A barber login must point at a barber; the owner's must not.
+            e.ToTable(t => t.HasCheckConstraint("CK_StaffUser_Barber",
+                "([Role] = 'Barber' AND [BarberId] IS NOT NULL) OR ([Role] = 'Owner' AND [BarberId] IS NULL)"));
         });
 
         SeedData.Apply(b);

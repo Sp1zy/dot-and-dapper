@@ -4,6 +4,10 @@ public enum BookingStatus
 {
     Confirmed = 0,
     Cancelled = 1,
+    /// <summary>Set by staff after the appointment.</summary>
+    Completed = 2,
+    /// <summary>Set by staff when the customer didn't show up. The time stays blocked.</summary>
+    NoShow = 3,
 }
 
 public sealed class Booking

@@ -5,7 +5,7 @@ Customers pick a service, a barber and a free time, and the system guarantees no
 
 **▶ Live demo: https://sp1zy.github.io/dot-and-dapper/**: the full booking flow in your browser. The demo build answers API calls in the browser ([`client/src/api/demo`](client/src/api/demo)) with the same data and rules as the real API, so bookings are saved only on your device. Hosting the real API + SQL Server is the next milestone.
 
-> **Status:** 🚧 Milestone 6 of 8 — booking works end to end in English and Swedish, with an accessibility and mobile pass done. Deploying it is next. See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Booking works end to end in English and Swedish (milestones 1–6). Now building **phase 2, a staff dashboard with login**: milestone 9 (staff auth API) is done. See the [build plan](docs/PLAN.md).
 
 ![Home page](docs/design/app-1.png)
 
@@ -75,6 +75,8 @@ npm run dev            # add `-- --host` to open it from a phone on the same Wi-
 | POST | `/api/bookings` | Book a time → `201` with ticket + private manage link · `409` just taken · `422` not bookable · `400` invalid |
 | GET | `/api/bookings/{code}?token=…` | View your booking (wrong token = `404`, so codes can't be probed) |
 | DELETE | `/api/bookings/{code}?token=…` | Cancel → frees the time again. Refused (`409`) within 24 h of the appointment |
+| POST | `/api/staff/login` | Staff login → `200` with a JWT (8 h) · `401` wrong email or password · `429` too many attempts |
+| GET | `/api/staff/me` | The logged-in staff member (needs `Authorization: Bearer <token>`) |
 
 Example:
 
@@ -96,6 +98,19 @@ All times are stored in UTC and converted to `Europe/Stockholm`, so summer/winte
 Guest bookings get a short code (`DD-7K3QX`) and a 256-bit manage token. Only the token's SHA-256 hash is stored. Phone numbers are normalised to E.164 (`070-123 45 67` → `+46701234567`). Creating bookings is rate-limited per IP.
 
 The logic lives in a pure `AvailabilityCalculator` (no database, no clock) with its own unit tests; `AvailabilityService` loads the data and feeds it in.
+
+### Staff login (phase 2)
+
+Customers never log in. Staff do: the owner sees the whole shop, each barber sees only their own chair.
+
+- Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2, salted per user), never stored as text.
+- Login returns a signed **JWT** with the role (`owner` / `barber`) and the barber it belongs to. JWT rather than cookies because the client and API run on different domains, where Safari blocks cross-site cookies.
+- Endpoints are protected with role-based authorization policies (`staff`, `owner`).
+- A wrong password and an unknown email give the same `401` and take the same time (a dummy hash is checked), so staff emails can't be discovered. Login attempts are rate-limited per IP.
+- Token lifetimes are checked against the app's `TimeProvider`, so tests can prove an expired token is rejected.
+
+**Demo logins** (seeded at startup when `Staff:SeedDemoAccounts` is true): `owner@dotdapper.demo`, `vinnie@dotdapper.demo`, `sofia@dotdapper.demo`, `ali@dotdapper.demo`, all with the password `dapper-demo`. A real shop would turn the flag off.
+The signing key comes from config (`Jwt:SigningKey`, 32+ characters). The development key is in `appsettings.Development.json`; production sets its own secret.
 
 ### How the booking flow works (client)
 

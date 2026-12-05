@@ -155,6 +155,19 @@ This lives in a pure `AvailabilityService` class with lots of unit tests: edge o
 | 7 | Ship | Deployed to Netlify + Azure, README with screenshots and an architecture diagram |
 | 8 | Portfolio | New card in `~/Desktop/Portfolio/projects.json` (public, live + repo links), with a custom `booking` preview: an animated week grid where slots fill in |
 
+## 10b. Phase 2 — staff dashboard (after the MVP)
+
+Moves "staff / admin dashboard" out of *Not now*. Customers still book as guests; only staff log in.
+
+| # | Milestone | Done when |
+|---|---|---|
+| 9 ✅ | Staff auth API | `StaffUsers` table (owner + one account per barber, seeded demo logins), hashed passwords, `POST /api/staff/login` returns a JWT, role-based policies, login rate limit, integration tests incl. "a barber can't see another barber's bookings" |
+| 10 | Staff API | Day schedule, mark completed / no-show, staff cancel (no 24 h cutoff), time off that blocks availability and refuses to overlap confirmed bookings |
+| 11 | Dashboard UI | `/staff/login` and `/staff` in React: day view per barber, status actions, time-off form, protected routes, EN/SV, a11y-checked; the GitHub Pages demo supports it in the browser |
+| 12 | E2E | Playwright tests of the customer booking flow and the staff flow, run in CI |
+
+Auth choice: **JWT bearer** (not cookies), because the client and the API live on different domains (Pages/Netlify + Azure) and cross-site cookies are blocked by Safari. Short-lived token (8 h) kept in `sessionStorage`.
+
 ## 11. Decisions to confirm
 
 1. **SQL Server** (matches CV, slightly more setup) or **PostgreSQL** (simpler free hosting)? Recommended: SQL Server.
