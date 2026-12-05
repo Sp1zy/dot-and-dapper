@@ -275,14 +275,22 @@ namespace DotDapper.Api.Data.Migrations
                     b.Property<DateTime>("SlotStartUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("BookingId")
+                    b.Property<Guid?>("BookingId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("TimeOffId")
+                        .HasColumnType("int");
 
                     b.HasKey("BarberId", "SlotStartUtc");
 
                     b.HasIndex("BookingId");
 
-                    b.ToTable("BookingSlots");
+                    b.HasIndex("TimeOffId");
+
+                    b.ToTable("BookingSlots", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingSlot_Owner", "([BookingId] IS NOT NULL AND [TimeOffId] IS NULL) OR ([BookingId] IS NULL AND [TimeOffId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("DotDapper.Api.Domain.Service", b =>
@@ -469,6 +477,9 @@ namespace DotDapper.Api.Data.Migrations
 
                     b.Property<int>("BarberId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("EndUtc")
                         .HasColumnType("datetime2");
@@ -723,8 +734,12 @@ namespace DotDapper.Api.Data.Migrations
                     b.HasOne("DotDapper.Api.Domain.Booking", null)
                         .WithMany("Slots")
                         .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("DotDapper.Api.Domain.TimeOff", null)
+                        .WithMany("Slots")
+                        .HasForeignKey("TimeOffId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("DotDapper.Api.Domain.StaffUser", b =>
@@ -770,6 +785,11 @@ namespace DotDapper.Api.Data.Migrations
             modelBuilder.Entity("DotDapper.Api.Domain.Service", b =>
                 {
                     b.Navigation("Barbers");
+                });
+
+            modelBuilder.Entity("DotDapper.Api.Domain.TimeOff", b =>
+                {
+                    b.Navigation("Slots");
                 });
 #pragma warning restore 612, 618
         }

@@ -64,6 +64,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasOne<Barber>().WithMany().HasForeignKey(x => x.BarberId);
             e.HasIndex(x => new { x.BarberId, x.StartUtc });
             e.Property(x => x.Reason).HasMaxLength(200);
+            e.HasMany(x => x.Slots).WithOne().HasForeignKey(x => x.TimeOffId).OnDelete(DeleteBehavior.Cascade);
             e.ToTable(t => t.HasCheckConstraint("CK_TimeOff_Range", "[StartUtc] < [EndUtc]"));
         });
 
@@ -86,10 +87,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
         b.Entity<BookingSlot>(e =>
         {
-            // The double-booking guarantee: one barber can only hold a given 15-min slot once.
+            // The double-booking guarantee: one barber can only hold a given 15-min slot once,
+            // whether it's claimed by a booking or by time off.
             e.HasKey(x => new { x.BarberId, x.SlotStartUtc });
             e.HasIndex(x => x.BookingId);
+            e.HasIndex(x => x.TimeOffId);
             e.HasOne<Barber>().WithMany().HasForeignKey(x => x.BarberId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => t.HasCheckConstraint("CK_BookingSlot_Owner",
+                "([BookingId] IS NOT NULL AND [TimeOffId] IS NULL) OR ([BookingId] IS NULL AND [TimeOffId] IS NOT NULL)"));
         });
 
         b.Entity<StaffUser>(e =>

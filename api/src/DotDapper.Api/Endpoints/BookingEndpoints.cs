@@ -80,7 +80,7 @@ public static class BookingEndpoints
 
     private static BookingDto ToDto(Booking b, BookingService bookings, ShopClock clock, string lang) => new(
         b.PublicCode,
-        b.Status.ToString().ToLowerInvariant(),
+        BookingStatusNames.ToApi(b.Status),
         new ServiceRef(b.Service!.Slug, Lang.Pick(lang, b.Service.NameEn, b.Service.NameSv), b.Service.DurationMinutes),
         new BarberRef(b.Barber!.Slug, b.Barber.Name),
         clock.ToLocal(b.StartUtc),

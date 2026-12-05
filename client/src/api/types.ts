@@ -23,7 +23,7 @@ export type DaysResponse = { serviceId: string; barberId: string | null; days: D
 
 export type Booking = {
   code: string
-  status: 'confirmed' | 'cancelled'
+  status: 'confirmed' | 'cancelled' | 'completed' | 'no-show'
   service: { id: string; name: string; durationMinutes: number }
   barber: { id: string; name: string }
   start: string

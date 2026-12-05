@@ -33,4 +33,35 @@ public sealed class DoubleBookingConstraintTests(ApiFactory factory)
             await db.SaveChangesAsync();
         });
     }
+
+    [Fact]
+    public async Task Time_off_and_a_booking_can_never_hold_the_same_slot()
+    {
+        // Ali, Thu 3 Dec. Booking 13:00–13:45 first, then time off 13:30–14:00 must be refused...
+        var booking = TestData.Booking(barberId: 3, serviceId: 1, TestData.LocalToUtc(2026, 12, 3, 13, 0), slots: 3);
+        await factory.WithDbAsync(async db => { db.Bookings.Add(booking); await db.SaveChangesAsync(); });
+        await factory.WithDbAsync(async db =>
+        {
+            db.TimeOff.Add(TimeOff(barberId: 3, TestData.LocalToUtc(2026, 12, 3, 13, 30), slots: 2));
+            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        });
+
+        // ...and the other way round: time off 16:00–17:00 first, then a booking at 16:45 must be refused.
+        await factory.WithDbAsync(async db => { db.TimeOff.Add(TimeOff(barberId: 3, TestData.LocalToUtc(2026, 12, 3, 16, 0), slots: 4)); await db.SaveChangesAsync(); });
+        await factory.WithDbAsync(async db =>
+        {
+            db.Bookings.Add(TestData.Booking(barberId: 3, serviceId: 1, TestData.LocalToUtc(2026, 12, 3, 16, 45), slots: 3));
+            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        });
+    }
+
+    private static Domain.TimeOff TimeOff(int barberId, DateTime startUtc, int slots) => new()
+    {
+        BarberId = barberId,
+        StartUtc = startUtc,
+        EndUtc = startUtc.AddMinutes(15 * slots),
+        Slots = Enumerable.Range(0, slots)
+            .Select(i => new Domain.BookingSlot { BarberId = barberId, SlotStartUtc = startUtc.AddMinutes(15 * i) })
+            .ToList(),
+    };
 }

@@ -84,6 +84,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddSingleton<IPasswordHasher<StaffUser>, PasswordHasher<StaffUser>>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<StaffAuthService>();
+builder.Services.AddScoped<StaffService>();
 
 builder.Services.AddDbContext<AppDbContext>(o =>
 {
@@ -127,6 +128,7 @@ app.MapCatalogEndpoints();
 app.MapAvailabilityEndpoints();
 app.MapBookingEndpoints();
 app.MapStaffAuthEndpoints();
+app.MapStaffEndpoints();
 
 app.Run();
 

@@ -3,7 +3,6 @@ using DotDapper.Api.Availability;
 using DotDapper.Api.Data;
 using DotDapper.Api.Domain;
 using DotDapper.Api.Shop;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -51,7 +50,7 @@ public sealed class BookingService(
         var lang = req.Language?.ToLowerInvariant() switch { "sv" => "sv", _ => "en" };
         if (string.IsNullOrWhiteSpace(req.ServiceId)) errors["serviceId"] = ["Required."];
         if (req.Start is null) errors["start"] = ["Required."];
-        else if (req.Start.Value.Second != 0 || req.Start.Value.Millisecond != 0 || req.Start.Value.Minute % options.Value.SlotMinutes != 0)
+        else if (!SlotGrid.IsAligned(req.Start.Value, options.Value.SlotMinutes))
             errors["start"] = [$"Must be on a {options.Value.SlotMinutes}-minute boundary."];
         if (errors.Count > 0) return new CreateBookingResult.Invalid(errors);
 
@@ -175,7 +174,7 @@ public sealed class BookingService(
         string name, string phone, string? email, string lang, string token)
     {
         var id = Guid.NewGuid();
-        var slot = TimeSpan.FromMinutes(options.Value.SlotMinutes);
+        var endUtc = startUtc.AddMinutes(service.DurationMinutes);
         return new Booking
         {
             Id = id,
@@ -183,7 +182,7 @@ public sealed class BookingService(
             BarberId = barber.Id,
             ServiceId = service.Id,
             StartUtc = startUtc,
-            EndUtc = startUtc.AddMinutes(service.DurationMinutes),
+            EndUtc = endUtc,
             PriceSek = service.PriceSek,
             CustomerName = name,
             Phone = phone,
@@ -192,21 +191,20 @@ public sealed class BookingService(
             Status = BookingStatus.Confirmed,
             CreatedUtc = clock.UtcNow,
             CancelTokenHash = BookingCodes.Hash(token),
-            Slots = Enumerable.Range(0, slotCount)
-                .Select(i => new BookingSlot { BookingId = id, BarberId = barber.Id, SlotStartUtc = startUtc + slot * i })
+            // A 50-minute service still occupies whole slots: 4 × 15 min.
+            Slots = SlotGrid.Slots(startUtc, startUtc.AddMinutes(options.Value.SlotMinutes * slotCount), options.Value.SlotMinutes)
+                .Select(t => new BookingSlot { BookingId = id, BarberId = barber.Id, SlotStartUtc = t })
                 .ToList(),
         };
     }
 
     private enum Conflict { Other, Slot, PublicCode, Deadlock }
 
-    private static Conflict Classify(DbUpdateException ex) => ex.InnerException switch
-    {
-        SqlException { Number: 2627 or 2601 } sql when sql.Message.Contains("PK_BookingSlots") => Conflict.Slot,
-        SqlException { Number: 2627 or 2601 } sql when sql.Message.Contains("IX_Bookings_PublicCode") => Conflict.PublicCode,
-        SqlException { Number: 1205 } => Conflict.Deadlock,
-        _ => Conflict.Other,
-    };
+    private static Conflict Classify(DbUpdateException ex) =>
+        SqlErrors.IsSlotConflict(ex) ? Conflict.Slot     // another booking or time off holds the slot
+        : SqlErrors.IsPublicCodeClash(ex) ? Conflict.PublicCode
+        : SqlErrors.IsDeadlock(ex) ? Conflict.Deadlock
+        : Conflict.Other;
 
     private static CreateBookingResult.Invalid Invalid(string field, string message) => new(new() { [field] = [message] });
 }

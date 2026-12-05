@@ -5,7 +5,7 @@ Customers pick a service, a barber and a free time, and the system guarantees no
 
 **▶ Live demo: https://sp1zy.github.io/dot-and-dapper/**: the full booking flow in your browser. The demo build answers API calls in the browser ([`client/src/api/demo`](client/src/api/demo)) with the same data and rules as the real API, so bookings are saved only on your device. Hosting the real API + SQL Server is the next milestone.
 
-> **Status:** 🚧 Booking works end to end in English and Swedish (milestones 1–6). Now building **phase 2, a staff dashboard with login**: milestone 9 (staff auth API) is done. See the [build plan](docs/PLAN.md).
+> **Status:** 🚧 Booking works end to end in English and Swedish (milestones 1–6). Now building **phase 2, a staff dashboard with login**: milestones 9 (staff auth API) and 10 (staff API: schedule, statuses, time off) are done; the dashboard UI is next. See the [build plan](docs/PLAN.md).
 
 ![Home page](docs/design/app-1.png)
 
@@ -77,6 +77,12 @@ npm run dev            # add `-- --host` to open it from a phone on the same Wi-
 | DELETE | `/api/bookings/{code}?token=…` | Cancel → frees the time again. Refused (`409`) within 24 h of the appointment |
 | POST | `/api/staff/login` | Staff login → `200` with a JWT (8 h) · `401` wrong email or password · `429` too many attempts |
 | GET | `/api/staff/me` | The logged-in staff member (needs `Authorization: Bearer <token>`) |
+| GET | `/api/staff/schedule?date=2026-12-08&barberId=sofia` | Staff: one day per barber (working hours, time off, every booking with customer details). Owner sees all barbers, a barber only themselves (`403` for anyone else) |
+| PATCH | `/api/staff/bookings/{code}` | Staff: `{ "status": "completed" \| "no-show" \| "confirmed" }` once the appointment has started (`409` before; `confirmed` undoes a mistake) |
+| DELETE | `/api/staff/bookings/{code}` | Staff cancel: no 24 h cutoff, frees the time. Another barber's booking = `404` |
+| GET | `/api/staff/time-off` | Staff: upcoming time off |
+| POST | `/api/staff/time-off` | Staff: block time `{ barberId, start, end, reason }` → `201` · `409` overlaps a booking (names it) or other time off · `403` someone else's chair |
+| DELETE | `/api/staff/time-off/{id}` | Staff: remove time off → `204`, the time is bookable again |
 
 Example:
 
@@ -111,6 +117,16 @@ Customers never log in. Staff do: the owner sees the whole shop, each barber see
 
 **Demo logins** (seeded at startup when `Staff:SeedDemoAccounts` is true): `owner@dotdapper.demo`, `vinnie@dotdapper.demo`, `sofia@dotdapper.demo`, `ali@dotdapper.demo`, all with the password `dapper-demo`. A real shop would turn the flag off.
 The signing key comes from config (`Jwt:SigningKey`, 32+ characters). The development key is in `appsettings.Development.json`; production sets its own secret.
+
+### Staff API (phase 2)
+
+Everything under `/api/staff` needs a staff token. What you get is narrowed by who you are: the owner sees the whole shop, a barber only their own chair. A barber asking for someone else's schedule gets `403`; someone else's booking or time off is simply `404`, so barbers can't probe each other's data.
+
+- **Day schedule** per barber: working hours, time off and every booking (including cancelled ones, greyed out by the UI) with the customer's full phone number, so the shop can call.
+- **After the appointment:** mark it `completed` or `no-show` (only once it has started), or set it back to `confirmed` to fix a mis-tap. A no-show keeps its time blocked; cancelled bookings are final because their time may already be resold. The rules live in a pure `BookingStatusRules` class with unit tests for every transition.
+- **Staff cancel** works any time (customers are cut off 24 h before) and frees the time immediately.
+- **Time off that the database enforces.** Time off claims the same `BookingSlot` rows as bookings (a slot row now belongs to *either* a booking *or* time off, guarded by a check constraint). So the same primary key that stops double bookings also stops a booking and time off from overlapping, in both directions and under races. The API checks first so it can answer `409` with the booking codes in the way (`"Sofia has a booking in that time (DD-DA3E7). Cancel or move it first."`); if a customer books in the split second between that check and the insert, the insert itself fails and the same `409` comes back.
+- **Race test:** 10 customers and the owner try to take the same 10:00 slot at the same moment (bookings vs. a 09:00–12:00 time off) → exactly one of them wins and the slot exists once in the database, every time.
 
 ### How the booking flow works (client)
 

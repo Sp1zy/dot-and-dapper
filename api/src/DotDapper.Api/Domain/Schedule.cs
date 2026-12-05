@@ -21,4 +21,8 @@ public sealed class TimeOff
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
     public string? Reason { get; set; }
+    public DateTime CreatedUtc { get; set; }
+
+    /// <summary>The slot rows this time off claims, so the database blocks bookings in it (see <see cref="BookingSlot"/>).</summary>
+    public List<BookingSlot> Slots { get; set; } = [];
 }

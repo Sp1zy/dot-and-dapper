@@ -39,12 +39,14 @@ public sealed class Booking
 }
 
 /// <summary>
-/// One 15-minute block occupied by a booking. The primary key (BarberId, SlotStartUtc)
-/// makes the database itself reject overlapping bookings for the same barber.
+/// One 15-minute block of a barber's time, claimed either by a booking or by time off (exactly one of the two).
+/// The primary key (BarberId, SlotStartUtc) makes the database itself reject anything that overlaps:
+/// two bookings, or a booking and time off, can never hold the same slot.
 /// </summary>
 public sealed class BookingSlot
 {
     public int BarberId { get; set; }
     public DateTime SlotStartUtc { get; set; }
-    public Guid BookingId { get; set; }
+    public Guid? BookingId { get; set; }
+    public int? TimeOffId { get; set; }
 }

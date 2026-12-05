@@ -85,7 +85,8 @@ TimeOff       BarberId, StartUtc, EndUtc, Reason   (seeded / future dashboard)
 Booking       Id, PublicCode, BarberId, ServiceId, StartUtc, EndUtc,
               CustomerName, Phone, Email?, Language, Status (Confirmed/Cancelled),
               CreatedUtc, CancelTokenHash
-BookingSlot   BookingId, BarberId, SlotStartUtc    UNIQUE (BarberId, SlotStartUtc)
+BookingSlot   BookingId?, TimeOffId?, BarberId, SlotStartUtc    UNIQUE (BarberId, SlotStartUtc)
+              (one of BookingId / TimeOffId is set: time off claims slots too, since milestone 10)
 ```
 
 ### How double bookings are prevented (the interview story)
@@ -162,9 +163,11 @@ Moves "staff / admin dashboard" out of *Not now*. Customers still book as guests
 | # | Milestone | Done when |
 |---|---|---|
 | 9 ✅ | Staff auth API | `StaffUsers` table (owner + one account per barber, seeded demo logins), hashed passwords, `POST /api/staff/login` returns a JWT, role-based policies, login rate limit, integration tests incl. "a barber can't see another barber's bookings" |
-| 10 | Staff API | Day schedule, mark completed / no-show, staff cancel (no 24 h cutoff), time off that blocks availability and refuses to overlap confirmed bookings |
+| 10 ✅ | Staff API | Day schedule, mark completed / no-show, staff cancel (no 24 h cutoff), time off that blocks availability and refuses to overlap confirmed bookings |
 | 11 | Dashboard UI | `/staff/login` and `/staff` in React: day view per barber, status actions, time-off form, protected routes, EN/SV, a11y-checked; the GitHub Pages demo supports it in the browser |
 | 12 | E2E | Playwright tests of the customer booking flow and the staff flow, run in CI |
+
+Time off is stored as slot rows too (`BookingSlot` belongs to either a booking or a time off), so the existing `(BarberId, SlotStartUtc)` key makes the database refuse any overlap between bookings and time off, the same way it refuses double bookings.
 
 Auth choice: **JWT bearer** (not cookies), because the client and the API live on different domains (Pages/Netlify + Azure) and cross-site cookies are blocked by Safari. Short-lived token (8 h) kept in `sessionStorage`.
 
